@@ -17,6 +17,7 @@ from knobu.modules.keyboard import KeyboardModule
 from knobu.modules.touchpad import TAP_ACTIONS, TouchpadModule
 from knobu.system import keys, launch, permissions
 from knobu.system.audio import system_max_volume
+from knobu.ui import updates
 from knobu.ui.powerrename import show_guide
 from knobu.ui.store import SettingsStore
 from knobu.ui.textextractor import INSTALL_TESSERACT
@@ -162,6 +163,7 @@ def dashboard_page(store: SettingsStore, navigate) -> Gtk.Widget:
     hero.append(text)
     hero.append(service_status())
     content.append(hero)
+    content.append(updates.dashboard_banner(content))
 
     for n in input_notice():
         content.append(n)
@@ -422,6 +424,8 @@ def general_page(store: SettingsStore, _navigate) -> Gtk.Widget:
     group.add(status)
     group.add(autostart)
     page.add(group)
+
+    page.add(updates.preferences(store))
 
     about = Adw.PreferencesGroup(title="About")
     about.add(button_row("Knobu", "About", lambda: page.activate_action("app.about", None),

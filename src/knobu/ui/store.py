@@ -2,7 +2,7 @@
 
 from gi.repository import GLib
 
-from knobu import config, modules, service
+from knobu import config, modules, service, updates
 
 
 class SettingsStore:
@@ -14,7 +14,7 @@ class SettingsStore:
         self.listeners = []  # callables(module_id, key, value), e.g. sidebar status dots
 
     def get(self, module_id: str, key: str):
-        defaults = modules.get(module_id).defaults
+        defaults = updates.DEFAULTS if module_id == "updates" else modules.get(module_id).defaults
         return config.module_settings(self.data, module_id, defaults)[key]
 
     def set(self, module_id: str, key: str, value) -> None:
@@ -24,6 +24,8 @@ class SettingsStore:
         config.save(self.data)
         for listener in self.listeners:
             listener(module_id, key, value)
+        if module_id == "updates":
+            return  # the update worker reads preferences directly
         if self._reload_source:
             GLib.source_remove(self._reload_source)
         self._reload_source = GLib.timeout_add(self.RELOAD_DELAY_MS, self._reload)
