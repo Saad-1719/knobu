@@ -8,7 +8,7 @@ import logging
 import signal
 import threading
 
-from knobu import config
+from knobu import config, updates
 from knobu.modules import MODULES, Module
 
 log = logging.getLogger("knobu")
@@ -40,6 +40,9 @@ class Daemon:
         signal.signal(signal.SIGHUP, self._on_signal)
         signal.signal(signal.SIGTERM, self._on_signal)
         signal.signal(signal.SIGINT, self._on_signal)
+        stop_updates = threading.Event()
+        threading.Thread(target=updates.check_background, args=(stop_updates,),
+                         name="updates", daemon=True).start()
         self.start_modules()
         while not self._quit:
             if not self._wake.wait(1):  # timeout keeps signal handling responsive
@@ -50,6 +53,7 @@ class Daemon:
                 log.info("reloading config")
                 self.stop_modules()
                 self.start_modules()
+        stop_updates.set()
         self.stop_modules()
         log.info("stopped")
 
