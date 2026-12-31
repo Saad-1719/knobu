@@ -1,4 +1,4 @@
-.TH KNOBU 1 "November 2026" "knobu 0.1.0" "User Commands"
+.TH KNOBU 1 "December 2026" "knobu 0.2.0" "User Commands"
 .SH NAME
 knobu \- PowerToys-style utilities for Ubuntu
 .SH SYNOPSIS
@@ -31,8 +31,16 @@ Pick a colour from the screen.
 .B extract-text
 Select an area of the screen and copy its text.
 .TP
+.B rename \fR[\fIFILE...\fR]
+Open Power Rename to preview batch changes to local files.
+No changes are made until you choose Rename.
+.TP
 .B daemon
 Run the background service in the foreground, for debugging.
+.SH UPDATES
+By default the background service checks GitHub daily for a stable release.
+Use General in the settings app to disable automatic checks or check manually.
+Updates are installed manually.
 .SH FILES
 .TP
 .I ~/.config/knobu/config.toml

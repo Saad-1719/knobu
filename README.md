@@ -31,6 +31,9 @@ sudo usermod -aG input $USER   # then log out and back in
 Open **Knobu** from the app menu and turn on the background service. Details are in
 [Install](#install) and [Requirements](#requirements).
 
+For release announcements, open [Knobu on GitHub](https://github.com/Saad-1719/knobu)
+and choose **Watch → Custom → Releases**.
+
 ## What you get
 
 | Tool | What it does |
@@ -39,6 +42,7 @@ Open **Knobu** from the app menu and turn on the background service. Details are
 | ⌨️ **Keyboard Manager** | Remap keys and shortcuts (CapsLock → Ctrl, Super+E → terminal) in every app |
 | ☕ **Awake** | Keep the computer awake for a while, without touching power settings |
 | 🎨 **Color Picker** | Super+Shift+C, click any pixel, and its HEX/RGB/HSL is copied |
+| **Power Rename** (v0.2.0 in development) | Super+Shift+F2 to preview and rename files in batches |
 | 📝 **Text Extractor** | Super+Shift+T, drag over any text on screen, and it's copied (OCR) |
 
 Each tool is a *module* you can turn on or off in the Knobu settings app.
@@ -118,6 +122,28 @@ install more languages with `sudo apt install tesseract-ocr-<lang>`.
 Both shortcuts can be changed in the settings app. They're also in the app menu:
 right-click Knobu's icon.
 
+### Power Rename (v0.2.0 in development)
+
+Press **Super+Shift+F2**, open **Power Rename** in Knobu, or run
+`knobu rename *.jpg` from a folder of photos. Drag files into the window or
+choose **Add files**. The shortcut is configurable and requires the background
+service. The shortcut opens an empty window. It does not import your file manager
+selection. Choose **How to use** in the tool or its settings page for a walkthrough.
+
+Use **Find** and **Replace with** for literal text or enable regular expressions
+for Python patterns and replacement groups such as `\1`. The final extension is
+preserved unless you select **Include extension**. Case conversion and numbering
+apply to every listed file in preview order, including files without a match.
+
+For example, find `^IMG_[0-9]+$`, replace it with `Trip`, and enable **Regular
+expression** and **Add numbers** to turn `IMG_1234.jpg` and `IMG_1235.jpg` into
+`Trip_001.jpg` and `Trip_002.jpg`.
+
+Review the proposed names and resolve any conflicts before clicking **Rename**.
+Only local regular files are supported. Files stay in their original folders.
+**Undo** restores the last batch in the same window if the renamed files are
+unchanged and their original names are available.
+
 ## Requirements
 
 - Ubuntu 24.04 or newer, on a [supported desktop](#supported-desktops)
@@ -166,6 +192,33 @@ The package also installs a udev rule that lets members of the `input` group cre
 virtual keyboards, which Keyboard Manager needs. You still need to be in that group
 (see [Requirements](#requirements)).
 
+### Updates in v0.2.0 (in development)
+
+If you installed v0.1.0, download the next version from
+[GitHub Releases](https://github.com/Saad-1719/knobu/releases/latest) when it ships.
+Install the new package with apt. Upgrades restart the running packaged service
+automatically and leave stopped services and custom units alone. If Knobu Settings
+was open, close and reopen it to load the new interface. If the old service is
+still running, click **Restart service** in the notice at the top of Settings.
+
+Starting with v0.2.0, the running service checks GitHub for a stable release once
+a day by default. If a request fails, it retries after an hour. Knobu shows a
+desktop notification for each new version and links to the release on the dashboard.
+Downloads and installation remain manual.
+
+Turn off automatic requests in **General → Updates** or set the following in
+`~/.config/knobu/config.toml` before starting the service.
+
+```toml
+[updates]
+automatic = false
+```
+
+**Check for updates** works even when automatic checks or the service are off.
+Checks contact GitHub directly, so GitHub receives your IP address. Knobu sends
+no usage data or device identifier. The last result and notification are cached
+locally under `$XDG_CACHE_HOME/knobu` (normally `~/.cache/knobu`).
+
 ### Building the package
 
 ```bash
@@ -197,6 +250,7 @@ python3 -m venv --system-site-packages .venv
 | `knobu awake on\|off\|30m` | Keep the computer awake |
 | `knobu pick-color` | Pick a colour from the screen |
 | `knobu extract-text` | Copy text from an area of the screen |
+| `knobu rename [files...]` | Preview a batch rename |
 | `knobu daemon` | Run the background service in the terminal (useful for debugging) |
 
 Settings live in `~/.config/knobu/config.toml`. Service logs:
@@ -214,8 +268,8 @@ knobu (settings app, GTK4)  --writes-->  ~/.config/knobu/config.toml
                                                    |-- Touchpad Gestures (reads the touchpad via evdev)
                                                    |-- Keyboard Manager  (grabs keyboards, re-sends via uinput)
                                                    |-- Awake             (logind + ScreenSaver inhibitors)
-                                                   '-- Color Picker, Text Extractor
-                                                         (global shortcuts -> knobu pick-color / extract-text)
+                                                   '-- Color Picker, Text Extractor, Power Rename
+                                                         (global shortcuts -> knobu pick-color / extract-text / rename)
 ```
 
 - `src/knobu/modules/`: one module per tool, registered in `modules/__init__.py`.
