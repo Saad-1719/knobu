@@ -7,6 +7,27 @@ if [ "$1" = "configure" ] && command -v udevadm >/dev/null 2>&1; then
     udevadm trigger --name-match=uinput || true
 fi
 
+# Refresh running packaged services on upgrades, including same-version
+# reinstalls. Leave first installs, stopped services and custom units alone.
+if [ "$1" = configure ] && [ -n "${2:-}" ] && [ -z "${DPKG_ROOT:-}" ] &&
+   [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+    userctl() { systemctl --user --machine="${uid}@" "$@"; }
+    systemctl list-units --no-legend --plain --state=running 'user@*.service' |
+    sed -n 's/^[[:space:]]*user@\([0-9][0-9]*\)\.service .*/\1/p' |
+    while read -r uid; do
+        unit=$(userctl show --property=FragmentPath --value knobu.service) || continue
+        case "$unit" in
+            /usr/lib/systemd/user/knobu.service|/lib/systemd/user/knobu.service)
+                userctl is-active --quiet knobu.service || continue
+                if ! userctl daemon-reload || ! userctl try-restart knobu.service; then
+                    echo "Knobu could not restart for user $uid. Reopen Knobu Settings to retry." >&2
+                fi
+                ;;
+        esac
+    done
+    echo "If Knobu Settings was open during the upgrade, close and reopen it to see new features."
+fi
+
 #DEBHELPER#
 
 exit 0
