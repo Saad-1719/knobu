@@ -60,6 +60,33 @@ def is_active() -> bool:
     return _systemctl("is-active", UNIT).stdout.strip() == "active"
 
 
+def status() -> tuple[bool, bool]:
+    """Return running and restart-needed, including for pre-update-checker daemons."""
+    result = _systemctl("show", "--timestamp=unix", "-p", "ActiveState", "-p",
+                        "ExecMainStartTimestamp", "-p", "FragmentPath", UNIT)
+    fields = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
+    running = fields.get("ActiveState") == "active"
+    if not running or fields.get("FragmentPath") not in (str(PACKAGED_UNIT), "/lib/systemd/user/" + UNIT):
+        return running, False
+    try:
+        started = int(fields["ExecMainStartTimestamp"].removeprefix("@"))
+        # dpkg preserves build-time mtimes. ctime reflects the local install.
+        installed = int(Path(__file__).with_name("daemon.py").stat().st_ctime)
+    except (KeyError, ValueError, OSError):
+        return running, False
+    return running, 0 < started < installed
+
+
+def restart() -> None:
+    """Refresh a running service without changing its login preference."""
+    for args in [("daemon-reload",), ("try-restart", UNIT)]:
+        result = _systemctl(*args)
+        if result.returncode:
+            raise RuntimeError(result.stderr.strip() or "Couldn’t restart Knobu.")
+    if not is_active():
+        raise RuntimeError("The service is stopped. Start it from the dashboard.")
+
+
 def is_enabled() -> bool:
     return _systemctl("is-enabled", UNIT).stdout.strip() == "enabled"
 

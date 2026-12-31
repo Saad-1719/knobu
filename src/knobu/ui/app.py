@@ -1,5 +1,7 @@
 """The Knobu settings application: a sidebar of pages, PowerToys-style."""
 
+import threading
+
 from gi.repository import Adw, Gio, GLib, GObject, Gtk
 
 from knobu import APP_ID, __version__, service
@@ -17,9 +19,14 @@ class MainWindow(Adw.ApplicationWindow):
         self.rows: dict[str, Gtk.ListBoxRow] = {}
         self.dots: dict[str, Gtk.Widget] = {}
 
+        self.restart_banner = Adw.Banner(
+            title="Knobu was updated. Restart the background service to load new shortcuts and features.",
+            button_label="Restart service")
+        self.restart_banner.connect("button-clicked", self._restart_service)
         self.split = Adw.NavigationSplitView(min_sidebar_width=240, max_sidebar_width=280)
         self.split.set_sidebar(self._build_sidebar())
-        self.set_content(self.split)
+        self.toasts = Adw.ToastOverlay(child=self.split)
+        self.set_content(self.toasts)
 
         narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 640sp"))
         narrow.add_setter(self.split, "collapsed", GObject.Value(GObject.TYPE_BOOLEAN, True))
@@ -86,10 +93,34 @@ class MainWindow(Adw.ApplicationWindow):
         return listbox
 
     def _refresh_footer(self) -> bool:
-        running = service.is_active()
+        running, stale = service.status()
+        self.restart_banner.set_revealed(stale)
         self.footer_label.set_label("Service running" if running else "Service stopped")
         self.footer_dot.set_css_classes(["dot", "on"] if running else ["dot"])
         return GLib.SOURCE_CONTINUE
+
+    def _restart_service(self, banner):
+        banner.set_sensitive(False)
+
+        def finish(error):
+            banner.set_sensitive(True)
+            self._refresh_footer()
+            if error:
+                dialog = Adw.AlertDialog(heading="Couldn’t restart Knobu", body=error)
+                dialog.add_response("close", "Close")
+                dialog.present(self)
+            else:
+                self.toasts.add_toast(Adw.Toast(title="Background service restarted"))
+
+        def worker():
+            try:
+                service.restart()
+            except (OSError, RuntimeError) as err:
+                GLib.idle_add(finish, str(err))
+            else:
+                GLib.idle_add(finish, None)
+
+        threading.Thread(target=worker, daemon=True).start()
 
     def _on_setting_changed(self, module_id: str, key: str, value) -> None:
         if key == "enabled" and module_id in self.dots:
@@ -110,8 +141,11 @@ class MainWindow(Adw.ApplicationWindow):
             if other is not listbox:
                 other.unselect_all()
         _id, title, _icon, builder, _section = next(p for p in PAGES if p[0] == row.page_id)
+        if self.split.get_content():
+            self.split.get_content().get_child().remove(self.restart_banner)
         view = Adw.ToolbarView(content=builder(self.store, self.navigate))
         view.add_top_bar(Adw.HeaderBar(show_title=row.page_id != "dashboard"))
+        view.add_top_bar(self.restart_banner)
         self.split.set_content(Adw.NavigationPage(title=title, child=view))
         self.split.set_show_content(True)
         self._refresh_footer()
