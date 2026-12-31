@@ -1,4 +1,4 @@
-knobu (0.2.0) UNRELEASED; urgency=medium
+knobu (0.2.0) resolute; urgency=medium
 
   * Add Power Rename with regex, numbering, preview and single-batch undo.
   * Restart active packaged services on upgrade and offer a retry in Settings.
@@ -6,7 +6,7 @@ knobu (0.2.0) UNRELEASED; urgency=medium
   * Check GitHub for stable releases and notify users of new versions.
   * Add a dashboard release link and manual update controls in General.
 
- -- saad-1719 <chsaad1407@gmail.com>  Thu, 31 Dec 2026 00:00:00 +0500
+ -- saad-1719 <chsaad1407@gmail.com>  Thu, 31 Dec 2026 20:25:52 +0500
 
 knobu (0.1.0) questing; urgency=medium
 

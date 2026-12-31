@@ -23,8 +23,8 @@ Touchpad volume gestures, key remapping, a colour picker, on-screen text copying
 On Ubuntu or Kubuntu 24.04 or newer:
 
 ```bash
-wget https://github.com/Saad-1719/knobu/releases/download/v0.1.0/knobu_0.1.0_all.deb
-sudo apt install ./knobu_0.1.0_all.deb
+wget https://github.com/Saad-1719/knobu/releases/download/v0.2.0/knobu_0.2.0_all.deb
+sudo apt install ./knobu_0.2.0_all.deb
 sudo usermod -aG input $USER   # then log out and back in
 ```
 
@@ -42,7 +42,7 @@ and choose **Watch → Custom → Releases**.
 | ⌨️ **Keyboard Manager** | Remap keys and shortcuts (CapsLock → Ctrl, Super+E → terminal) in every app |
 | ☕ **Awake** | Keep the computer awake for a while, without touching power settings |
 | 🎨 **Color Picker** | Super+Shift+C, click any pixel, and its HEX/RGB/HSL is copied |
-| **Power Rename** (v0.2.0 in development) | Super+Shift+F2 to preview and rename files in batches |
+| **Power Rename** | Super+Shift+F2 to preview and rename files in batches |
 | 📝 **Text Extractor** | Super+Shift+T, drag over any text on screen, and it's copied (OCR) |
 
 Each tool is a *module* you can turn on or off in the Knobu settings app.
@@ -122,7 +122,7 @@ install more languages with `sudo apt install tesseract-ocr-<lang>`.
 Both shortcuts can be changed in the settings app. They're also in the app menu:
 right-click Knobu's icon.
 
-### Power Rename (v0.2.0 in development)
+### Power Rename
 
 Press **Super+Shift+F2**, open **Power Rename** in Knobu, or run
 `knobu rename *.jpg` from a folder of photos. Drag files into the window or
@@ -182,7 +182,7 @@ Download the latest `.deb` from the releases page and install it with apt, which
 the dependencies:
 
 ```bash
-sudo apt install ./knobu_0.1.0_all.deb
+sudo apt install ./knobu_0.2.0_all.deb
 ```
 
 Then open **Knobu** from the app menu and turn on the background service on the General
@@ -192,10 +192,10 @@ The package also installs a udev rule that lets members of the `input` group cre
 virtual keyboards, which Keyboard Manager needs. You still need to be in that group
 (see [Requirements](#requirements)).
 
-### Updates in v0.2.0 (in development)
+### Updates
 
-If you installed v0.1.0, download the next version from
-[GitHub Releases](https://github.com/Saad-1719/knobu/releases/latest) when it ships.
+If you installed v0.1.0, download v0.2.0 from
+[GitHub Releases](https://github.com/Saad-1719/knobu/releases/tag/v0.2.0).
 Install the new package with apt. Upgrades restart the running packaged service
 automatically and leave stopped services and custom units alone. If Knobu Settings
 was open, close and reopen it to load the new interface. If the old service is
