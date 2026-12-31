@@ -3,12 +3,13 @@ in the daemon and the settings app."""
 
 from knobu.modules.awake import AwakeModule
 from knobu.modules.base import Module
-from knobu.modules.hotkey_tools import ColorPickerModule, TextExtractorModule
+from knobu.modules.hotkey_tools import ColorPickerModule, PowerRenameModule, TextExtractorModule
 from knobu.modules.keyboard import KeyboardModule
 from knobu.modules.touchpad import TouchpadModule
 
 MODULES: list[type[Module]] = [
     TouchpadModule, KeyboardModule, AwakeModule, ColorPickerModule, TextExtractorModule,
+    PowerRenameModule,
 ]
 
 

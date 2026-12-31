@@ -12,11 +12,12 @@ from gi.repository import Adw, GLib, Gtk
 
 from knobu import modules, service
 from knobu.modules.awake import AwakeModule
-from knobu.modules.hotkey_tools import ColorPickerModule, TextExtractorModule
+from knobu.modules.hotkey_tools import ColorPickerModule, PowerRenameModule, TextExtractorModule
 from knobu.modules.keyboard import KeyboardModule
 from knobu.modules.touchpad import TAP_ACTIONS, TouchpadModule
 from knobu.system import keys, launch, permissions
 from knobu.system.audio import system_max_volume
+from knobu.ui.powerrename import show_guide
 from knobu.ui.store import SettingsStore
 from knobu.ui.textextractor import INSTALL_TESSERACT
 from knobu.ui.widgets import (ModulePage, app_icon, choice_row, keycaps, notice, record_shortcut,
@@ -83,7 +84,7 @@ def module_summary(store: SettingsStore, module_id: str) -> Gtk.Widget:
         return text(f"{n} remap{'s' if n != 1 else ''}" if n else "No remaps yet")
     if module_id == AwakeModule.id:
         return text(awake_status(store))
-    if module_id in (ColorPickerModule.id, TextExtractorModule.id):
+    if module_id in (ColorPickerModule.id, TextExtractorModule.id, PowerRenameModule.id):
         return keycaps(store.get(module_id, "hotkey"))
     return text("")
 
@@ -348,6 +349,20 @@ def colorpicker_page(store: SettingsStore, _navigate) -> Gtk.Widget:
     return page
 
 
+def powerrename_page(store: SettingsStore, _navigate) -> Gtk.Widget:
+    page = ModulePage(store, PowerRenameModule, dim_when_off=False)
+    group = Adw.PreferencesGroup(title="Power Rename")
+    group.add(shortcut_row(store, PowerRenameModule.id, "hotkey", "Shortcut",
+                           "Turn on the module to use this shortcut"))
+    group.add(button_row("Rename files", "Open Power Rename", lambda: launch.knobu("rename"),
+                         "Preview changes and undo your last batch while the window is open"))
+    group.add(button_row("How to use Power Rename", "How to use",
+                         lambda: show_guide(page.get_root()),
+                         "Learn how to add files, preview changes and undo a rename"))
+    page.add(group)
+    return page
+
+
 def tesseract_languages() -> list[str]:
     if not shutil.which("tesseract"):
         return []
@@ -425,5 +440,7 @@ PAGES = [
      "modules"),
     (TextExtractorModule.id, TextExtractorModule.name, TextExtractorModule.icon,
      textextractor_page, "modules"),
+    (PowerRenameModule.id, PowerRenameModule.name, PowerRenameModule.icon, powerrename_page,
+     "modules"),
     ("general", "General", "knobu-general-symbolic", general_page, "bottom"),
 ]

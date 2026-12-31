@@ -51,6 +51,8 @@ def main() -> None:
     p.add_argument("state", help="on | off | DURATION")
     sub.add_parser("pick-color", help="pick a colour from the screen")
     sub.add_parser("extract-text", help="select a screen area and copy its text")
+    rename = sub.add_parser("rename", help="preview and rename files in batches")
+    rename.add_argument("files", nargs="*", help="local files to preview")
     args = parser.parse_args()
 
     if args.command == "daemon":
@@ -74,6 +76,9 @@ def main() -> None:
             awake(args.state.lower())
         except argparse.ArgumentTypeError as err:
             parser.error(str(err))
+    elif args.command == "rename":
+        from knobu.ui.powerrename import main as rename_main
+        sys.exit(rename_main(args.files))
     elif args.command == "pick-color":
         from knobu.ui.colorpicker import main as picker_main
         sys.exit(picker_main())

@@ -38,6 +38,7 @@ Description: PowerToys-style utilities for Ubuntu
     settings.
   * Color Picker: pick a colour from anywhere on screen and copy it as HEX,
     RGB or HSL.
+  * Power Rename: preview and rename local files in batches.
   * Text Extractor: select an area of the screen and copy the text in it.
  .
  Fully supported on Kubuntu (KDE Plasma 6); Ubuntu (GNOME) support is in

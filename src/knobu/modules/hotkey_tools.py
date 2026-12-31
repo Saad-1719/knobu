@@ -39,3 +39,12 @@ class TextExtractorModule(HotkeyToolModule):
     icon = "knobu-textextractor-symbolic"
     command = "extract-text"
     defaults = {"enabled": True, "hotkey": "super+shift+t", "language": "eng"}
+
+
+class PowerRenameModule(HotkeyToolModule):
+    id = "powerrename"
+    name = "Power Rename"
+    description = "Rename files in batches and preview each change."
+    icon = "document-edit-symbolic"
+    command = "rename"
+    defaults = {"enabled": True, "hotkey": "super+shift+f2"}
